@@ -1,0 +1,207 @@
+/* style.css */
+:root {
+  /* 基礎色 - 日系清爽風格 */
+  --color-background: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-foreground: #1d1d1f;
+  --color-muted: #86868b;
+  --color-border: #e5e5ea;
+  --color-primary: #e8453c;
+
+  /* 漸層代表色 */
+  --arceus-gradient: linear-gradient(135deg, #fff8e1, #ffecb3);
+  --paldea-gradient: linear-gradient(135deg, #ffebee, #f3e5f5);
+  --kanto-gradient: linear-gradient(135deg, #ffebee, #e8f5e9);
+  --galar-gradient: linear-gradient(135deg, #e3f2fd, #ffebee);
+  --lumiose-gradient: linear-gradient(135deg, #e0f2f1, #fff8e1);
+
+  /* 陰影與圓角 */
+  --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --radius-card: 20px;
+
+  /* 字體 */
+  --font-heading: 'Outfit', sans-serif;
+  --font-body: 'Noto Sans JP', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  gap: 1rem;
+}
+
+.app-logo {
+  width: 56px;
+  height: 56px;
+}
+
+.app-title-group {
+  text-align: left;
+}
+
+.app-title {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-foreground);
+}
+
+.app-subtitle {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  margin-top: 0.25rem;
+}
+
+/* Main Grid */
+.bento-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  padding: 0 1.5rem 3rem;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+@media (min-width: 600px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Card */
+.dex-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1.75rem;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-card);
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 特定遊戲漸層背景，作為偽元素疊加在卡片底層 */
+.dex-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.8;
+  z-index: 0;
+  transition: opacity 0.3s ease;
+}
+
+.dex-card.arceus::before {
+  background: var(--arceus-gradient);
+}
+.dex-card.paldea::before {
+  background: var(--paldea-gradient);
+}
+.dex-card.kanto::before {
+  background: var(--kanto-gradient);
+}
+.dex-card.galar::before {
+  background: var(--galar-gradient);
+}
+.dex-card.lumiose::before {
+  background: var(--lumiose-gradient);
+}
+
+/* 卡片內容置於頂層 */
+.card-content {
+  position: relative;
+  z-index: 1;
+}
+
+.dex-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.dex-subtitle {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+@media (hover: hover) {
+  .dex-card:hover {
+    transform: scale(1.02);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .dex-card:hover::before {
+    opacity: 1;
+  }
+  
+  .dex-card:hover .card-bg-image {
+    transform: scale(1.05) translate(-2%, -2%);
+    opacity: 0.8;
+  }
+}
+
+.dex-card:active {
+  transform: scale(0.98);
+}
+
+.card-bg-image {
+  position: absolute;
+  right: -10%;
+  bottom: -20%;
+  height: 140%;
+  width: auto;
+  opacity: 0.6;
+  z-index: 0;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+  mix-blend-mode: multiply;
+  object-fit: contain;
+  transform-origin: bottom right;
+}
+
+/* Footer */
+.app-footer {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  font-family: var(--font-heading);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dex-card {
+    transition: none;
+  }
+}
