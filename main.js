@@ -94,16 +94,31 @@ function renderCards() {
 
 // 全螢幕圖鑑檢視器邏輯 (免除外部瀏覽器導航列、保持 PWA 全螢幕)
 const viewer = document.getElementById('dex-viewer');
-const viewerFrame = document.getElementById('viewer-frame');
+const viewerContainer = document.getElementById('viewer-frame-container');
 const viewerLoader = document.getElementById('viewer-loader');
 const backBtn = document.getElementById('viewer-back-btn');
 
 function openDex(dex, pushHistory = true) {
-  if (!viewer || !viewerFrame) return;
+  if (!viewer || !viewerContainer) return;
 
   if (viewerLoader) viewerLoader.classList.remove('hidden');
 
-  viewerFrame.src = dex.url;
+  // 動態建立 iframe (在加入 DOM 前設定好 src，瀏覽器不會在 session history 留下多餘記錄，
+  // 徹底解決手機返回鍵需按兩次、以及第一次返回會變空白頁的瀏覽器歷史污染問題)
+  viewerContainer.innerHTML = '';
+  const iframe = document.createElement('iframe');
+  iframe.id = 'viewer-frame';
+  iframe.className = 'viewer-frame';
+  iframe.title = `${dex.name} Pokédex`;
+  iframe.allow = 'fullscreen';
+  iframe.src = dex.url;
+
+  iframe.addEventListener('load', () => {
+    if (viewerLoader) viewerLoader.classList.add('hidden');
+  });
+
+  viewerContainer.appendChild(iframe);
+
   viewer.classList.remove('hidden');
   viewer.setAttribute('aria-hidden', 'false');
 
@@ -113,11 +128,15 @@ function openDex(dex, pushHistory = true) {
 }
 
 function closeDex(triggerHistoryBack = false) {
-  if (!viewer || !viewerFrame) return;
+  if (!viewer || !viewerContainer) return;
 
   viewer.classList.add('hidden');
   viewer.setAttribute('aria-hidden', 'true');
-  viewerFrame.src = 'about:blank';
+
+  // 等待滑出淡出動畫完成後清空 iframe，徹底釋放記憶體且不留空白頁歷史
+  setTimeout(() => {
+    viewerContainer.innerHTML = '';
+  }, 250);
 
   if (triggerHistoryBack && history.state?.dexId) {
     history.back();
@@ -137,13 +156,7 @@ if (backBtn) {
   });
 }
 
-if (viewerFrame) {
-  viewerFrame.addEventListener('load', () => {
-    if (viewerLoader) viewerLoader.classList.add('hidden');
-  });
-}
-
-// 監聽手機返回手勢 / 返回鍵
+// 監聽手機返回手勢 / 返回鍵 (按一次即可精準返回選單)
 window.addEventListener('popstate', (e) => {
   if (e.state?.dexId) {
     const dex = POKEDEX_LIST.find((d) => d.id === e.state.dexId);
