@@ -32,10 +32,23 @@
     </header>
 
     <main class="bento-grid" id="dex-grid"></main>
-
     <footer class="app-footer">
       <p>&copy; 2026 HuskyHsu. All rights reserved.</p>
     </footer>
+
+    <!-- 全螢幕圖鑑檢視器 (解決 GitHub Pages 跨路徑跳出 PWA 導航列問題) -->
+    <div id="dex-viewer" class="dex-viewer hidden" aria-hidden="true">
+      <button id="viewer-back-btn" class="viewer-back-btn" aria-label="返回選單" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>RotomDex</span>
+      </button>
+      <div id="viewer-loader" class="viewer-loader">
+        <div class="spinner"></div>
+      </div>
+      <iframe id="viewer-frame" class="viewer-frame" title="Pokédex Viewer" allow="fullscreen"></iframe>
+    </div>
 
     <script type="module" src="./main.js"></script>
   </body>

@@ -81,10 +81,89 @@ function renderCards() {
       a.appendChild(img);
     }
 
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      openDex(dex);
+    });
+
     fragment.appendChild(a);
   });
 
   grid.appendChild(fragment);
+}
+
+// 全螢幕圖鑑檢視器邏輯 (免除外部瀏覽器導航列、保持 PWA 全螢幕)
+const viewer = document.getElementById('dex-viewer');
+const viewerFrame = document.getElementById('viewer-frame');
+const viewerLoader = document.getElementById('viewer-loader');
+const backBtn = document.getElementById('viewer-back-btn');
+
+function openDex(dex, pushHistory = true) {
+  if (!viewer || !viewerFrame) return;
+
+  if (viewerLoader) viewerLoader.classList.remove('hidden');
+
+  viewerFrame.src = dex.url;
+  viewer.classList.remove('hidden');
+  viewer.setAttribute('aria-hidden', 'false');
+
+  if (pushHistory) {
+    history.pushState({ dexId: dex.id }, '', `#${dex.id}`);
+  }
+}
+
+function closeDex(triggerHistoryBack = false) {
+  if (!viewer || !viewerFrame) return;
+
+  viewer.classList.add('hidden');
+  viewer.setAttribute('aria-hidden', 'true');
+  viewerFrame.src = 'about:blank';
+
+  if (triggerHistoryBack && history.state?.dexId) {
+    history.back();
+  }
+}
+
+if (backBtn) {
+  backBtn.addEventListener('click', () => {
+    if (history.state?.dexId) {
+      history.back();
+    } else {
+      closeDex(false);
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname);
+      }
+    }
+  });
+}
+
+if (viewerFrame) {
+  viewerFrame.addEventListener('load', () => {
+    if (viewerLoader) viewerLoader.classList.add('hidden');
+  });
+}
+
+// 監聽手機返回手勢 / 返回鍵
+window.addEventListener('popstate', (e) => {
+  if (e.state?.dexId) {
+    const dex = POKEDEX_LIST.find((d) => d.id === e.state.dexId);
+    if (dex) {
+      openDex(dex, false);
+    }
+  } else {
+    closeDex(false);
+  }
+});
+
+// 若初始網址帶有 hash (例如 #kanto)，自動載入
+function checkInitialHash() {
+  const hash = window.location.hash.replace('#', '');
+  if (hash) {
+    const dex = POKEDEX_LIST.find((d) => d.id === hash);
+    if (dex) {
+      openDex(dex, false);
+    }
+  }
 }
 
 // 支援 PWA 安裝提示 (Optional)
@@ -92,8 +171,11 @@ let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  // 未來如果需要可以在畫面上加一個「安裝 App」按鈕
   console.log('PWA installation prompt available');
 });
 
-document.addEventListener('DOMContentLoaded', renderCards);
+document.addEventListener('DOMContentLoaded', () => {
+  renderCards();
+  checkInitialHash();
+});
+
