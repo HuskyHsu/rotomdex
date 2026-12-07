@@ -39,7 +39,7 @@ const POKEDEX_LIST = [
     subtitle: 'FireRed & LeafGreen',
     url: '/kanto/',
     class: 'kanto',
-    image: '/rotomdex/icons/kanto_2.png',
+    image: '/rotomdex/icons/kanto.png',
   },
 ];
 
@@ -191,4 +191,3 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCards();
   checkInitialHash();
 });
-
